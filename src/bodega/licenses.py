@@ -41,7 +41,7 @@ class Finding:
 
 KNOWN: dict[str, Component] = {c.name: c for c in [
     Component("wine", "Windows API layer", "LGPL-2.1-or-later", "yes",
-              note="Weak copyleft: publish your modifications to Wine; allow relinking."),
+              note="publish your modifications to Wine; allow relinking."),
     Component("dxvk", "Direct3D 9/10/11 -> Vulkan", "Zlib", "yes"),
     Component("vkd3d", "Direct3D 12 -> Vulkan", "LGPL-2.1-or-later", "yes"),
     Component("moltenvk", "Vulkan -> Metal", "Apache-2.0", "yes"),
