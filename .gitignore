@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Bodega fixtures (compiled Windows test programs)
+fixtures/build/
+build/

@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {"id": "hello64", "exe": "fixtures/build/hello64.exe", "args": [], "critical": true},
+    {"id": "hello64-exit3", "exe": "fixtures/build/hello64.exe", "args": ["3"], "critical": true},
+    {"id": "hello32", "exe": "fixtures/build/hello32.exe", "args": [], "critical": true},
+    {"id": "hello32-exit3", "exe": "fixtures/build/hello32.exe", "args": ["3"], "critical": false},
+    {"id": "avx64", "exe": "fixtures/build/avx64.exe", "args": [], "critical": false}
+  ]
+}
