@@ -31,12 +31,14 @@ class BottleStore:
     def prefix_dir(self, bottle_id: str) -> Path:
         return self.bottle_dir(bottle_id) / "prefix"
 
-    def create(self, name: str, profile: str = "generic", backend: str = "wine") -> Bottle:
+    def create(self, name: str, profile: str = "generic", backend: str = "wine",
+               strategy: str = "none") -> Bottle:
         base = slugify(name)
         bottle_id, n = base, 2
         while self.bottle_dir(bottle_id).exists():
             bottle_id, n = f"{base}-{n}", n + 1
-        bottle = Bottle(id=bottle_id, name=name, profile=profile, backend=backend)
+        bottle = Bottle(id=bottle_id, name=name, profile=profile, backend=backend,
+                        strategy=strategy)
         self.prefix_dir(bottle_id).mkdir(parents=True)
         self._write(bottle)
         return bottle

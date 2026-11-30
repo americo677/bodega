@@ -6,7 +6,7 @@ import platform
 import sys
 from dataclasses import dataclass
 
-from bodega import backends
+from bodega import backends, strategies
 
 
 @dataclass
@@ -27,6 +27,9 @@ def run_checks() -> list[Check]:
     for name in backends.names():
         det = backends.get(name).detect()
         checks.append(Check(f"backend: {name}", det.available, det.detail))
+    for name in strategies.names():
+        det = strategies.get(name).detect()
+        checks.append(Check(f"strategy: {name}", det.available, det.detail))
     return checks
 
 

@@ -8,21 +8,29 @@ import shlex
 import sys
 from pathlib import Path
 
-from bodega import __version__, backends, doctor, licenses, profiles
+from bodega import __version__, backends, doctor, licenses, profiles, strategies
 from bodega.harness import compat
+from bodega.launch import build_init, build_launch
 from bodega.paths import bottles_root
 from bodega.runner import run_interactive
 from bodega.store import BottleStore, StoreError
+from bodega.strategies import StrategyUnavailable
 
 
 def _store() -> BottleStore:
     return BottleStore(bottles_root())
 
 
-def _stack(profile_name: str, backend_name: str) -> list[licenses.Component]:
+def _resolve_strategy(name: str, backend_name: str) -> str:
+    return strategies.default_for_backend(backend_name) if name == "auto" else name
+
+
+def _stack(profile_name: str, backend_name: str, strategy_name: str) -> list[licenses.Component]:
     profile = profiles.get(profile_name)
     comps = {c.name: c for c in licenses.resolve(list(profile.components))}
     for c in backends.get(backend_name).components():
+        comps.setdefault(c.name, c)
+    for c in strategies.get(strategy_name).components():
         comps.setdefault(c.name, c)
     return list(comps.values())
 
@@ -30,11 +38,14 @@ def _stack(profile_name: str, backend_name: str) -> list[licenses.Component]:
 def cmd_bottle_create(args) -> int:
     profiles.get(args.profile)
     backends.get(args.backend)
+    strategy = _resolve_strategy(args.strategy, args.backend)
+    strategies.get(strategy)
     store = _store()
-    bottle = store.create(args.name, profile=args.profile, backend=args.backend)
-    print(f"created bottle {bottle.id} (profile={bottle.profile}, backend={bottle.backend})")
+    bottle = store.create(args.name, profile=args.profile, backend=args.backend, strategy=strategy)
+    print(f"created bottle {bottle.id} (profile={bottle.profile}, backend={bottle.backend}, "
+          f"strategy={bottle.strategy})")
     if args.init:
-        spec = backends.get(bottle.backend).init_spec(bottle, store.bottle_dir(bottle.id))
+        spec = build_init(bottle, store.bottle_dir(bottle.id))
         if spec is None:
             print("backend needs no initialisation")
         else:
@@ -44,7 +55,7 @@ def cmd_bottle_create(args) -> int:
 
 def cmd_bottle_list(args) -> int:
     for b in _store().list():
-        print(f"{b.id}\t{b.profile}\t{b.backend}\t{b.name}")
+        print(f"{b.id}\t{b.profile}\t{b.backend}\t{b.strategy}\t{b.name}")
     return 0
 
 
@@ -62,9 +73,7 @@ def cmd_bottle_delete(args) -> int:
 def cmd_run(args) -> int:
     store = _store()
     bottle = store.get(args.id)
-    profile = profiles.get(bottle.profile)
-    spec = backends.get(bottle.backend).build(
-        bottle, store.bottle_dir(bottle.id), args.exe, list(args.args), dict(profile.env))
+    spec = build_launch(bottle, store.bottle_dir(bottle.id), args.exe, list(args.args))
     if args.dry_run:
         env = " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(spec.env.items()))
         print(f"{env} {shlex.join(spec.argv)}".strip())
@@ -91,13 +100,23 @@ def cmd_backend(args) -> int:
     return 0
 
 
+def cmd_strategies(args) -> int:
+    for n in strategies.names():
+        s = strategies.get(n)
+        det = s.detect()
+        print(f"{n}\t{'available' if det.available else 'unavailable'}\twine={s.wine_arch}\t{det.detail}")
+    return 0
+
+
 def cmd_licenses(args) -> int:
     if args.bottle:
         b = _store().get(args.bottle)
-        profile_name, backend_name = b.profile, b.backend
+        profile_name, backend_name, strategy_name = b.profile, b.backend, b.strategy
     else:
         profile_name, backend_name = args.profile, args.backend
-    findings = licenses.check(_stack(profile_name, backend_name), release=args.release)
+        strategy_name = _resolve_strategy(args.strategy, backend_name)
+    findings = licenses.check(_stack(profile_name, backend_name, strategy_name),
+                              release=args.release)
     for f in findings:
         print(f"{f.level:5} {f.component}: {f.message}")
     ok = licenses.passed(findings)
@@ -132,6 +151,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("name")
     c.add_argument("--profile", default="generic")
     c.add_argument("--backend", default="wine")
+    c.add_argument("--strategy", default="auto",
+                   help="execution strategy (default: auto = 'none' for the native backend, "
+                        "'rosetta' otherwise)")
     c.add_argument("--init", action="store_true", help="run the backend's one-time init")
     c.set_defaults(func=cmd_bottle_create)
     bsub.add_parser("list").set_defaults(func=cmd_bottle_list)
@@ -158,12 +180,14 @@ def build_parser() -> argparse.ArgumentParser:
     pr.set_defaults(func=cmd_profile)
 
     sub.add_parser("backends", help="list backends").set_defaults(func=cmd_backend)
+    sub.add_parser("strategies", help="list execution strategies").set_defaults(func=cmd_strategies)
 
     lic = sub.add_parser("licenses", help="check the licence policy of a stack")
     lic.add_argument("action", choices=["check"])
     lic.add_argument("--bottle")
     lic.add_argument("--profile", default="generic")
     lic.add_argument("--backend", default="wine")
+    lic.add_argument("--strategy", default="auto")
     lic.add_argument("--release", action="store_true", help="strict: unverified/unclear = error")
     lic.set_defaults(func=cmd_licenses)
 
@@ -182,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
-    except (StoreError, KeyError) as exc:
+    except (StoreError, KeyError, StrategyUnavailable) as exc:
         print(f"error: {exc.args[0] if exc.args else exc}", file=sys.stderr)
         return 2
 

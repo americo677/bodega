@@ -11,8 +11,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bodega import profiles
-from bodega.backends import get as get_backend
+from bodega.launch import build_launch
 from bodega.model import Bottle
 from bodega.runner import RunResult, run_captured
 
@@ -57,9 +56,7 @@ def _norm(text: str) -> str:
 
 
 def run_case(bottle: Bottle, bottle_dir: Path, case: Case, timeout: float) -> RunResult:
-    backend = get_backend(bottle.backend)
-    profile = profiles.get(bottle.profile)
-    spec = backend.build(bottle, bottle_dir, case.exe, case.args, dict(profile.env))
+    spec = build_launch(bottle, bottle_dir, case.exe, case.args)
     return run_captured(spec, timeout=timeout, inherit_env=False)
 
 

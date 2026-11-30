@@ -24,11 +24,24 @@ ourselves" (unrealistic for one person) but:
 
 | Branch | Purpose |
 |---|---|
-| `main` | Base: everything above, profile `generic` only |
+| `main` | Base: everything above, profile `generic`, and the execution-strategy layer (Rosetta baseline, FEX skeleton) |
+| `strategy/fex` | Experimental: the real FEX integration work (validation plan, fixtures, cases). Merges into `main` only when the harness reports MATCH against the Rosetta baseline |
 | `profile/games` | Gaming profile and its roadmap (graphics stack, controllers, compatibility cases) |
 | `profile/productivity` | General-purpose programs: office suites, software development tools, utilities |
 
-Each profile branch only **adds** files (`profiles/<name>.py`, docs, tests), so they merge without conflicts.
+Profiles and strategies are independent axes: a bottle picks a profile *and* a strategy at
+creation (`--profile`, `--strategy`). Each profile branch only **adds** files
+(`profiles/<name>.py`, docs, tests), so they merge without conflicts.
+
+## Execution strategies
+
+How a Windows program's x86 code reaches an Apple Silicon CPU. See `docs/STRATEGIES.md`.
+
+| Strategy | What it is | State |
+|---|---|---|
+| `rosetta` | x86-64 Wine as a whole under Apple's Rosetta 2 | Baseline. Command construction tested; **never run on a Mac**. Rosetta is being retired by Apple |
+| `fex` | Native ARM64 Wine plus the FEX emulator | **Skeleton**: detects, refuses to run. Work happens on `strategy/fex` |
+| `none` | No translation | Tests/CI and the `native` backend |
 
 ## Quick start
 
@@ -39,6 +52,7 @@ pytest
 bodega doctor
 bodega bottle create "Demo" --backend native
 bodega run --dry-run demo echo hello
+bodega strategies                # which execution strategies this machine can use
 bodega licenses check            # dev: warnings allowed
 bodega licenses check --release  # strict: fails today, on purpose
 ```

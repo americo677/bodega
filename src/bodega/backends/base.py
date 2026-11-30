@@ -4,17 +4,12 @@ single engine (Wine today, something of our own later) is hard-wired into the pr
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 from pathlib import Path
 
 from bodega.licenses import Component
-from bodega.model import Bottle, LaunchSpec
+from bodega.model import Bottle, Detection, LaunchSpec
 
-
-@dataclass(frozen=True)
-class Detection:
-    available: bool
-    detail: str
+__all__ = ["Backend", "Detection"]
 
 
 class Backend(ABC):
