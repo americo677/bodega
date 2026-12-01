@@ -1,14 +1,13 @@
 # Notice
 
-This repository has **no open-source licence yet**. Without one, all rights are reserved by the
-author, and others may not copy or reuse the code.
+This repository currently has no open-source licence. Until a licence is chosen,
+all rights are reserved by the author, and others may not copy, modify,
+distribute, or reuse this code without explicit permission.
 
-Intended direction (not yet implemented): usage, derived branches and code extractions must be
-notified to and credited to the author. Standard OSI licences cannot force notification; the
-options (Apache-2.0 with NOTICE, AGPL plus commercial licence, source-available licences such as
-PolyForm or BUSL, or a custom licence reviewed by a lawyer) are listed in the earlier licence
-discussion. Decide **after reading the Alignerr project agreement**, which may constrain the choice.
+A final repository licence has not been selected yet; any choice will be
+reviewed against the terms of the project agreement before publishing under a
+specific licence.
 
-Third-party components referenced by the licence policy (Wine, DXVK, vkd3d, MoltenVK, FEX-Emu,
-Box64, D3DMetal, Rosetta 2) keep their own licences. Wine is LGPL: any modification to Wine must
-stay open under the LGPL regardless of the licence chosen here.
+Third-party engines and system components referenced by Bodega (such as Wine,
+DXVK, vkd3d, MoltenVK, FEX-Emu, Box64, D3DMetal, and Rosetta 2) are governed
+by their own respective licences and terms.

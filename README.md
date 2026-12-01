@@ -3,10 +3,11 @@
 Isolated Windows environments ("bottles") for **Apple Silicon Macs**, built so that no single
 third-party engine, and no component we cannot use commercially, is hard-wired into the product.
 
-> Status: **v0.1.0, base only.** The product layer (bottles, backends, profiles, licence policy,
-> compatibility harness, CLI) exists and is tested. It has **not** yet run a Windows program:
-> that needs a real Wine on a real Mac, and the test suite was only run on Linux.
-> "Bodega" is a working name.
+> Status: **v0.1.0, base only.** The bottle store, backend and strategy interfaces, profile
+> registry, licence policy, compatibility harness, and CLI exist and are covered by tests. The
+> code has **not yet run a Windows program** on macOS. Command construction and the operating
+> system-independent harness are testable on Linux; end-to-end validation requires real Wine,
+> Apple Silicon hardware, and an installed translation stack. "Bodega" is a working name.
 
 ## Why
 
@@ -25,7 +26,7 @@ ourselves" (unrealistic for one person) but:
 | Branch | Purpose |
 |---|---|
 | `main` | Base: everything above, profile `generic`, and the execution-strategy layer (Rosetta baseline, FEX skeleton) |
-| `strategy/fex` | Experimental: the real FEX integration work (validation plan, fixtures, cases). Merges into `main` only when the harness reports MATCH against the Rosetta baseline |
+| `strategy/fex` | Experimental: FEX validation plan, fixtures, and cases. It does not yet implement FEX launch and should merge into `main` only after real integration passes the Rosetta baseline |
 | `profile/games` | Gaming profile and its roadmap (graphics stack, controllers, compatibility cases) |
 | `profile/productivity` | General-purpose programs: office suites, software development tools, utilities |
 
@@ -39,7 +40,7 @@ How a Windows program's x86 code reaches an Apple Silicon CPU. See `docs/STRATEG
 
 | Strategy | What it is | State |
 |---|---|---|
-| `rosetta` | x86-64 Wine as a whole under Apple's Rosetta 2 | Baseline. Command construction tested; **never run on a Mac**. Rosetta is being retired by Apple |
+| `rosetta` | x86-64 Wine under Apple's Rosetta 2 | Baseline. Command construction is tested; end-to-end macOS execution has not been completed |
 | `fex` | Native ARM64 Wine plus the FEX emulator | **Skeleton**: detects, refuses to run. Work happens on `strategy/fex` |
 | `none` | No translation | Tests/CI and the `native` backend |
 
