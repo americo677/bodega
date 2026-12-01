@@ -48,22 +48,5 @@ Candidate order by complexity (an estimate, to be revisited with benchmark data)
   strategy change.
 - **Front-end readiness:** keep the CLI/JSON contract stable so a native Swift/SwiftUI front end
   can sit cleanly over the same Python core.
-- **Sponsored evidence:** collect, label, and publish benchmark or compatibility evidence only
-  under a written agreement covering data rights, attribution, confidentiality, and redistribution.
 
 Profile-specific roadmaps live on their respective branches (`profile/games`, `profile/productivity`).
-
-## Sponsored engineering and model training
-
-Sponsor-funded work is an engineering and validation track, not a grant of implied rights.
-It may include compatibility engineering, test-case construction, benchmark collection,
-documentation, and review. If sponsor data or project artefacts are used for model training:
-
-1. define the exact permitted inputs and exclusions in a signed agreement;
-2. require attribution and licence metadata for included source and data;
-3. document model purpose, evaluation method, and known limitations;
-4. keep sensitive credentials, private customer data, and unpublished third-party material out;
-5. make release and commercial-use decisions independently of the technical implementation.
-
-No sponsor commitment should be described as a licence, ownership transfer, or model-training
-grant unless the governing agreement explicitly states it.
